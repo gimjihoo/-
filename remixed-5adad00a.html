@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>📚 문제집 추천</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --ink:#0f1117;--bg:#f4f3ef;--white:#fff;
+  --accent:#d44b13;--blue:#1d4ed8;--green:#15803d;
+  --border:#dedad2;--muted:#71717a;
+  --shadow:0 2px 20px rgba(0,0,0,.07);--r:16px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Noto Sans KR',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden}
+
+/* ── HERO ── */
+.hero{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  background:var(--ink);padding:60px 24px 80px;position:relative;overflow:hidden;text-align:center}
+.hero::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 70% 60% at 15% 40%,rgba(212,75,19,.22) 0%,transparent 65%),
+             radial-gradient(ellipse 60% 70% at 85% 65%,rgba(29,78,216,.18) 0%,transparent 65%),
+             radial-gradient(ellipse 50% 50% at 55% 10%,rgba(21,128,61,.12) 0%,transparent 60%);
+  animation:bgShift 12s ease-in-out infinite alternate;pointer-events:none}
+@keyframes bgShift{from{opacity:1}to{opacity:.7}}
+.hero-chip{display:inline-flex;align-items:center;gap:6px;
+  border:1px solid rgba(255,255,255,.18);color:rgba(255,255,255,.75);
+  font-size:.75rem;font-weight:500;letter-spacing:.1em;padding:5px 14px;
+  border-radius:100px;margin-bottom:28px;background:rgba(255,255,255,.06);
+  animation:up .6s ease both}
+.hero h1{font-size:clamp(2rem,6.5vw,4.2rem);font-weight:900;color:#fff;
+  line-height:1.2;margin-bottom:16px;letter-spacing:-.03em;animation:up .7s .08s ease both}
+.hero h1 b{color:var(--accent);font-weight:900}
+.hero p{color:rgba(255,255,255,.5);font-size:clamp(.88rem,1.8vw,1rem);
+  font-weight:400;line-height:2;animation:up .7s .16s ease both}
+.bounce{position:absolute;bottom:26px;left:50%;transform:translateX(-50%);
+  color:rgba(255,255,255,.28);font-size:.95rem;animation:bob 2s ease-in-out infinite}
+@keyframes up{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:translateY(0)}}
+@keyframes bob{0%,100%{transform:translateX(-50%) translateY(0)}50%{transform:translateX(-50%) translateY(8px)}}
+
+/* ── LAYOUT ── */
+.wrap{max-width:880px;margin:0 auto;padding:0 18px}
+.sel-sec{padding:68px 0 44px}
+
+/* ── STEP CARDS ── */
+.step{background:var(--white);border:1.5px solid var(--border);border-radius:var(--r);
+  padding:26px 30px;margin-bottom:16px;box-shadow:var(--shadow);
+  transition:opacity .3s,transform .3s}
+.step.locked{opacity:.32;pointer-events:none;transform:scale(.99)}
+.step-hd{font-size:.68rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--muted);display:flex;align-items:center;gap:9px;margin-bottom:16px}
+.sn{width:24px;height:24px;background:var(--ink);color:#fff;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;font-size:.76rem;font-weight:700;flex-shrink:0}
+
+/* ── CHIPS ── */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1.5px solid var(--border);background:var(--bg);color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;font-size:.84rem;font-weight:500;
+  padding:8px 16px;border-radius:100px;cursor:pointer;
+  transition:all .16s ease;white-space:nowrap}
+.chip:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:#fff;
+  transform:translateY(-1px);box-shadow:0 3px 12px rgba(212,75,19,.28)}
+
+/* ── GRADE BTNS ── */
+.grades{display:flex;gap:8px;flex-wrap:wrap}
+.gbtn{flex:1;min-width:64px;border:1.5px solid var(--border);background:var(--bg);
+  border-radius:12px;padding:13px 6px;cursor:pointer;transition:all .16s ease;
+  display:flex;flex-direction:column;align-items:center;gap:4px;
+  font-family:'Noto Sans KR',sans-serif}
+.gbtn:hover{border-color:var(--blue);transform:translateY(-2px);box-shadow:0 4px 12px rgba(29,78,216,.14)}
+.gbtn.on{background:var(--blue);border-color:var(--blue);transform:translateY(-2px);box-shadow:0 4px 16px rgba(29,78,216,.28)}
+.gn{font-size:1.55rem;font-weight:900;color:var(--ink);line-height:1;transition:color .16s}
+.gt{font-size:.64rem;font-weight:500;color:var(--muted);letter-spacing:.03em;transition:color .16s}
+.gbtn.on .gn,.gbtn.on .gt{color:#fff}
+
+/* ── CTA ── */
+.cta{text-align:center;margin-top:28px}
+.cta-btn{display:inline-flex;align-items:center;gap:9px;background:var(--ink);color:#fff;border:none;
+  font-family:'Noto Sans KR',sans-serif;font-size:.96rem;font-weight:700;
+  padding:15px 42px;border-radius:100px;cursor:pointer;
+  transition:all .2s ease;box-shadow:0 4px 16px rgba(0,0,0,.16)}
+.cta-btn:disabled{opacity:.28;cursor:not-allowed;box-shadow:none}
+.cta-btn:not(:disabled):hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 7px 22px rgba(212,75,19,.28)}
+.cta-btn svg{transition:transform .16s}
+.cta-btn:not(:disabled):hover svg{transform:translateX(4px)}
+
+/* ── RESULT ── */
+.res-sec{padding:68px 0 56px;background:linear-gradient(180deg,var(--bg) 0%,#ece8de 100%);min-height:80vh}
+.res-sec.hidden{display:none}
+.res-hd{text-align:center;margin-bottom:40px}
+.res-pill{display:inline-block;background:var(--accent);color:#fff;
+  font-size:.7rem;font-weight:700;letter-spacing:.1em;padding:4px 13px;border-radius:100px;margin-bottom:10px}
+.res-title{font-size:clamp(1.7rem,4.5vw,2.6rem);font-weight:900;letter-spacing:-.03em;margin-bottom:6px}
+.res-sub{color:var(--muted);font-size:.88rem}
+
+/* ── CARDS ── */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-bottom:40px}
+.card{background:var(--white);border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--shadow);border:1.5px solid var(--border);
+  transition:all .22s ease;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-5px);box-shadow:0 14px 36px rgba(0,0,0,.11)}
+
+/* cover */
+.cov{width:100%;height:195px;position:relative;overflow:hidden;background:#e8e5de;
+  display:flex;align-items:center;justify-content:center}
+.cov img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .28s ease}
+.card:hover .cov img{transform:scale(1.04)}
+.cov-fb{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:6px;background:inherit}
+.cov-fb .ei{font-size:3.4rem;line-height:1}
+.cov-fb .ep{font-size:.7rem;color:var(--muted);font-weight:500}
+.diff{position:absolute;top:9px;left:9px;font-size:.62rem;font-weight:700;
+  letter-spacing:.07em;padding:3px 9px;border-radius:100px;color:#fff;z-index:2}
+.d심화{background:#c2410c}.d유형{background:#6d28d9}
+.d기본{background:#0369a1}.d개념{background:#15803d}
+
+/* body */
+.cbd{padding:16px 18px;flex:1;display:flex;flex-direction:column;gap:4px}
+.ct{font-size:1rem;font-weight:700;color:var(--ink);line-height:1.3}
+.cp{font-size:.7rem;color:var(--muted)}
+.cd{font-size:.78rem;color:#52525b;line-height:1.65;flex:1;margin-top:3px}
+.cr{margin-top:9px;background:var(--bg);border-left:3px solid var(--accent);
+  padding:7px 11px;border-radius:0 7px 7px 0;font-size:.75rem;font-weight:500;color:var(--ink)}
+.cr::before{content:'💡 '}
+
+/* reset */
+.reset-w{text-align:center}
+.reset-btn{background:transparent;border:2px solid var(--ink);color:var(--ink);
+  font-family:'Noto Sans KR',sans-serif;font-size:.88rem;font-weight:600;
+  padding:12px 34px;border-radius:100px;cursor:pointer;transition:all .2s ease}
+.reset-btn:hover{background:var(--ink);color:#fff;transform:translateY(-2px);box-shadow:0 6px 18px rgba(0,0,0,.16)}
+
+footer{text-align:center;padding:24px;background:var(--ink);color:rgba(255,255,255,.3);font-size:.76rem}
+
+@media(max-width:560px){
+  .step{padding:18px 14px}
+  .grid{grid-template-columns:1fr}
+  .cta-btn{width:100%;justify-content:center}
+  .gbtn{min-width:48px}.gn{font-size:1.3rem}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="hero-chip">📖 맞춤 문제집 추천</div>
+  <h1>나에게 딱 맞는<br><b>문제집</b>을 찾아보세요</h1>
+  <p>학교 단계 · 과목 · 내신 등급을 선택하면<br>최적의 문제집을 추천해 드립니다</p>
+  <div class="bounce">▼</div>
+</header>
+
+<section class="sel-sec" id="top">
+  <div class="wrap">
+    <div class="step" id="s1">
+      <div class="step-hd"><span class="sn">1</span>학교 단계 선택</div>
+      <div class="chips">
+        <button class="chip" data-t="grade" data-v="elem">🏫 초등</button>
+        <button class="chip" data-t="grade" data-v="mid">🏛️ 중등</button>
+        <button class="chip" data-t="grade" data-v="high">🎓 고등</button>
+      </div>
+    </div>
+    <div class="step locked" id="s2">
+      <div class="step-hd"><span class="sn">2</span>과목 선택</div>
+      <div class="chips" id="sub-wrap"></div>
+    </div>
+    <div class="step locked" id="s3">
+      <div class="step-hd"><span class="sn">3</span>내신 등급 선택</div>
+      <div class="grades">
+        <button class="gbtn" data-t="lv" data-v="1"><span class="gn">1</span><span class="gt">최상위</span></button>
+        <button class="gbtn" data-t="lv" data-v="2"><span class="gn">2</span><span class="gt">상위</span></button>
+        <button class="gbtn" data-t="lv" data-v="3"><span class="gn">3</span><span class="gt">중상위</span></button>
+        <button class="gbtn" data-t="lv" data-v="4"><span class="gn">4</span><span class="gt">중위</span></button>
+        <button class="gbtn" data-t="lv" data-v="5"><span class="gn">5</span><span class="gt">기초</span></button>
+      </div>
+    </div>
+    <div class="cta">
+      <button class="cta-btn" id="go-btn" disabled>
+        <span>문제집 추천받기</span>
+        <svg width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+    </div>
+  </div>
+</section>
+
+<section class="res-sec hidden" id="res">
+  <div class="wrap">
+    <div class="res-hd">
+      <div class="res-pill" id="pill"></div>
+      <h2 class="res-title">추천 문제집</h2>
+      <p class="res-sub" id="rsub"></p>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="reset-w"><button class="reset-btn" id="rb">🔄 다시 추천받기</button></div>
+  </div>
+</section>
+<footer>📚 문제집 추천 서비스 · 실제 출판된 문제집 기반 데이터</footer>
+
+<script>
+/* ═══════════════════════════════════════════
+   과목 구조 — 학교 단계별 실제 과목명
+═══════════════════════════════════════════ */
+const SUBS = {
+  elem:[
+    {k:'kor',  l:'국어'},
+    {k:'eng',  l:'영어'},
+    {k:'math', l:'수학'},
+    {k:'sci',  l:'과학'},
+    {k:'soc',  l:'사회'},
+  ],
+  mid:[
+    {k:'kor',    l:'국어'},
+    {k:'eng',    l:'영어'},
+    {k:'math',   l:'수학'},
+    {k:'sci',    l:'통합과학'},
+    {k:'soc',    l:'통합사회'},
+    {k:'hist',   l:'한국사'},
+  ],
+  high:[
+    {k:'lit',    l:'문학'},
+    {k:'read',   l:'독서'},
+    {k:'eng',    l:'영어'},
+    {k:'math1',  l:'수학Ⅰ'},
+    {k:'math2',  l:'수학Ⅱ'},
+    {k:'calc',   l:'미적분'},
+    {k:'geo',    l:'기하'},
+    {k:'prob',   l:'확률과 통계'},
+    {k:'phy',    l:'물리학'},
+    {k:'chem',   l:'화학'},
+    {k:'bio',    l:'생명과학'},
+    {k:'earth',  l:'지구과학'},
+    {k:'kor_hi', l:'한국사'},
+    {k:'world',  l:'세계사'},
+    {k:'ethi',   l:'윤리와 사상'},
+    {k:'geo_s',  l:'한국지리'},
+    {k:'econ',   l:'경제'},
+    {k:'polit',  l:'정치와 법'},
+  ],
+};
+
+/* ═══════════════════════════════════════════
+   이미지 URL 매핑
+   — 교보문고 CDN: 네트워크 허용 환경에서만 동작
+   — 실패 시 자동 fallback 이모지 표시
+═══════════════════════════════════════════ */
+const BASE = 'https://contents.kyobobook.co.kr/sih/fit-in/458x0/pdt/';
+const I = {
+  // 초등
+  최상위수학초등:  BASE+'9788989939627.jpg',
+  쎈초등:          BASE+'9788952287267.jpg',
+  디딤돌기본응용:  BASE+'9788959878765.jpg',
+  우공비수학:      BASE+'9788928340484.jpg',
+  하루한장:        BASE+'9788952286079.jpg',
+  백점국어:        BASE+'9788947283700.jpg',
+  우공비국어:      BASE+'9788928340613.jpg',
+  // 중등
+  쎈중등수학:      BASE+'9788952287557.jpg',
+  RPM중등:         BASE+'9788937463396.jpg',
+  개념원리중등수학:BASE+'9788961338851.jpg',
+  체크체크중등수학:BASE+'9788939238039.jpg',
+  풍산자:          BASE+'9788937462641.jpg',
+  완자중등과학:    BASE+'9788959908493.jpg',
+  오투:            BASE+'9788937464584.jpg',
+  완자사회:        BASE+'9788959908516.jpg',
+  GZ기본:          BASE+'9791125338376.jpg',
+  GZ종합:          BASE+'9791125338383.jpg',
+  자이중등국어:    BASE+'9788967660406.jpg',
+  리딩튜터:        BASE+'9791125338673.jpg',
+  자이한국사:      BASE+'9788967660109.jpg',
+  // 고등
+  쎈고등:          BASE+'9788952287533.jpg',
+  RPM고등:         BASE+'9788937463402.jpg',
+  자이고등수학:    BASE+'9788967662882.jpg',
+  개념원리고등수학:BASE+'9788961338882.jpg',
+  수능특강수학:    BASE+'9788954763707.jpg',
+  수능완성수학:    BASE+'9788954763745.jpg',
+  수능특강국어:    BASE+'9788954763714.jpg',
+  자이고등국어:    BASE+'9788967662127.jpg',
+  수능특강영어:    BASE+'9788954763721.jpg',
+  자이고등영어:    BASE+'9788967662219.jpg',
+  수능특강물리:    BASE+'9788954763738.jpg',
+  수능특강화학:    BASE+'9788954763752.jpg',
+  수능특강생명:    BASE+'9788954763776.jpg',
+  수능특강지구:    BASE+'9788954763783.jpg',
+  수능특강한국사:  BASE+'9788954763806.jpg',
+  수능특강세계사:  BASE+'9788954763813.jpg',
+  수능특강윤사:    BASE+'9788954763820.jpg',
+  수능특강한국지리:BASE+'9788954763837.jpg',
+  수능특강경제:    BASE+'9788954763844.jpg',
+  수능특강정치:    BASE+'9788954763851.jpg',
+  마더텅국어:      BASE+'9791190574822.jpg',
+  마더텅영어:      BASE+'9791190574839.jpg',
+  완자고등:        BASE+'9788959908509.jpg',
+};
+
+/* ═══════════════════════════════════════════
+   BOOKS 데이터
+   grades: 추천 대상 등급 배열
+═══════════════════════════════════════════ */
+const BOOKS = {
+
+  /* ─── 초등 ─── */
+  elem:{
+    kor:[
+      {t:'최상위 국어 독해',  pub:'디딤돌',  diff:'심화', grades:[1,2],
+       img:'백점국어', icon:'📗',
+       desc:'최상위권을 위한 고난도 독해 문제집. 논리적 추론·비판적 사고를 요구하는 지문 수록.',
+       r:{1:'최상위 지문 분석 능력 강화 필수',2:'심화 독해로 상위권 진입'}},
+      {t:'국어 독해력 비타민',pub:'키출판사',diff:'유형', grades:[2,3,4],
+       img:'백점국어', icon:'📘',
+       desc:'지문 유형별로 체계적으로 독해를 훈련하는 문제집.',
+       r:{2:'유형별 독해 전략 완성',3:'다양한 유형 집중 반복',4:'글 읽기 기초 유형 이해'}},
+      {t:'하루 한장 독해',    pub:'미래엔',  diff:'기본', grades:[3,4,5],
+       img:'하루한장', icon:'📙',
+       desc:'매일 한 장씩 꾸준히 풀 수 있는 EBS 초등 독해력 기본서.',
+       r:{3:'꾸준한 독해 습관 형성',4:'기초 독해력 형성에 적합',5:'부담 없이 시작하기 딱 좋음'}},
+      {t:'우공비 국어',       pub:'좋은책신사고',diff:'개념',grades:[4,5],
+       img:'우공비국어', icon:'📕',
+       desc:'개념 설명과 문제가 균형 있게 구성된 초등 국어 대표 문제집.',
+       r:{4:'개념 이해 후 문제 적용 가능',5:'설명이 쉬워 혼자 학습 가능'}},
+    ],
+    math:[
+      {t:'최상위 수학',       pub:'디딤돌',  diff:'심화', grades:[1],
+       img:'최상위수학초등', icon:'🔴',
+       desc:'창의사고력·경시 수준까지 수록한 초등 수학 최고 난이도 교재.',
+       r:{1:'최상위권 수학 심화의 기준 교재'}},
+      {t:'쎈 수학',           pub:'좋은책신사고',diff:'심화',grades:[1,2],
+       img:'쎈초등', icon:'🟠',
+       desc:'초등 수학 심화의 대명사. 유형별 체계화된 문제와 최상위 문제를 수록.',
+       r:{1:'최상위권 심화 학습의 필수 교재',2:'심화 유형 마스터에 최적'}},
+      {t:'우공비 수학',       pub:'좋은책신사고',diff:'유형',grades:[2,3],
+       img:'우공비수학', icon:'🟡',
+       desc:'개념 이해를 돕는 그림과 함께 유형별 문제를 체계적으로 학습.',
+       r:{2:'유형 완성 후 심화로',3:'유형 중심 학습에 가장 적합'}},
+      {t:'디딤돌 기본+응용',  pub:'디딤돌',  diff:'기본', grades:[3,4],
+       img:'디딤돌기본응용', icon:'🟢',
+       desc:'기본 개념부터 응용까지 단계적으로 학습할 수 있는 초등 수학 대표 교재.',
+       r:{3:'유형 연습의 기초 다지기',4:'개념과 기본 응용 동시 학습'}},
+      {t:'기적의 수학',       pub:'길벗스쿨',diff:'개념', grades:[4,5],
+       img:'하루한장', icon:'🔵',
+       desc:'수 감각과 연산 기초를 단계적으로 익히는 초등 수학 입문 교재.',
+       r:{4:'기초 수 감각 형성',5:'수학 기초 개념 완성에 가장 적합'}},
+    ],
+    eng:[
+      {t:'능률 주니어 리딩 High',pub:'NE능률',diff:'심화',grades:[1,2],
+       img:'리딩튜터', icon:'🔴',
+       desc:'초등 상위권을 위한 고수준 독해 교재. 다양한 장르의 지문과 심화 문제.',
+       r:{1:'고급 독해 실력 완성',2:'상위권 독해 유형 완성'}},
+      {t:'Grammar in Use 초등', pub:'Cambridge',diff:'유형',grades:[2,3],
+       img:'GZ기본', icon:'🟡',
+       desc:'초등 영문법 기본을 다지는 교재. 친절한 개념 설명과 풍부한 연습문제.',
+       r:{2:'유형별 문법 완성에 최적',3:'반복 문법 유형 학습에 효과적'}},
+      {t:'리딩 튜터 Starter',   pub:'NE능률',diff:'기본', grades:[3,4],
+       img:'리딩튜터', icon:'🟢',
+       desc:'짧고 재미있는 지문으로 초등 영어 읽기 기초를 쌓는 교재.',
+       r:{3:'다양한 소재의 지문 경험',4:'짧은 지문으로 부담 없이 학습'}},
+      {t:'기탄 영어',           pub:'기탄교육',diff:'개념',grades:[4,5],
+       img:'GZ기본', icon:'🔵',
+       desc:'알파벳부터 기초 문장까지 단계별로 학습하는 초등 영어 입문 교재.',
+       r:{4:'기초 문장 구조 이해',5:'알파벳·기초 어휘 입문에 가장 적합'}},
+    ],
+    sci:[
+      {t:'백점 과학',  pub:'동아출판',diff:'유형',grades:[1,2,3],
+       img:'완자중등과학', icon:'⭐',
+       desc:'학교 시험 대비에 최적화된 초등 과학 교재. 다양한 유형 문제 수록.',
+       r:{1:'시험+심화 탐구 병행',2:'내신 완성에 최적',3:'시험 유형 집중 연습'}},
+      {t:'하루 한장 과학',pub:'미래엔',diff:'기본',grades:[3,4,5],
+       img:'하루한장', icon:'🌱',
+       desc:'매일 꾸준히 과학 개념을 쌓아갈 수 있는 EBS 초등 과학 교재.',
+       r:{3:'꾸준한 개념 반복',4:'부담 없는 분량으로 매일 학습',5:'과학 개념 첫 접근에 적합'}},
+    ],
+    soc:[
+      {t:'백점 사회',  pub:'동아출판',diff:'유형',grades:[1,2,3],
+       img:'완자사회', icon:'🌏',
+       desc:'학교 시험 대비에 특화된 초등 사회 교재. 단원별 핵심 정리.',
+       r:{1:'시험 완성+배경지식 확장',2:'내신 완성에 효과적',3:'시험 유형 집중 연습'}},
+      {t:'우공비 사회',pub:'좋은책신사고',diff:'기본',grades:[3,4,5],
+       img:'우공비국어', icon:'🗺️',
+       desc:'초등 사회 핵심 개념과 유형 문제를 체계적으로 학습할 수 있는 교재.',
+       r:{3:'개념+유형 함께 학습',4:'개념 설명이 풍부해 기초에 최적',5:'핵심 개념 요약 학습'}},
+    ],
+  },
+
+  /* ─── 중등 ─── */
+  mid:{
+    kor:[
+      {t:'자이스토리 중등 국어',pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이중등국어', icon:'📗',
+       desc:'중등 국어 최고 난이도 문제집. 시험 빈출 지문과 고난도 문제 집중 수록.',
+       r:{1:'내신 최상위 대비 필수',2:'심화 유형 완성에 최적'}},
+      {t:'체크체크 국어',       pub:'천재교육',diff:'유형',grades:[2,3],
+       img:'체크체크중등수학', icon:'📘',
+       desc:'중등 국어 내신 대비에 최적화된 유형 문제집. 단원별 핵심 문제 수록.',
+       r:{2:'유형 완성에 최적',3:'내신 유형 집중 반복'}},
+      {t:'완자 국어',           pub:'비상교육',diff:'기본',grades:[3,4],
+       img:'완자중등과학', icon:'📙',
+       desc:'중등 국어 개념과 유형을 균형 있게 학습할 수 있는 내신 대비 교재.',
+       r:{3:'개념+유형 동시 학습',4:'학교 시험 대비에 충분'}},
+      {t:'개념원리 국어',       pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리중등수학', icon:'📕',
+       desc:'국어 문법과 문학 개념을 체계적으로 정리한 중등 국어 기본서.',
+       r:{4:'개념 이해 중심 학습',5:'국어 기초 개념 완성에 가장 적합'}},
+    ],
+    eng:[
+      {t:'Grammar Zone 종합편',pub:'NE능률',diff:'심화',grades:[1,2],
+       img:'GZ종합', icon:'🔴',
+       desc:'중등~고등 영문법 완성 교재. 수능·내신 대비 핵심 문법 종합 수록.',
+       r:{1:'고급 문법으로 영어 1등급 대비',2:'문법 심화 완성에 최적'}},
+      {t:'리딩 튜터 중등',      pub:'NE능률',diff:'유형',grades:[2,3],
+       img:'리딩튜터', icon:'🟡',
+       desc:'다양한 주제 지문으로 독해력을 키우는 중등 영어 독해 대표 교재.',
+       r:{2:'독해 유형 완성에 최적',3:'다양한 지문 경험'}},
+      {t:'Grammar Zone 기본편',pub:'NE능률',diff:'기본',grades:[3,4],
+       img:'GZ기본', icon:'🟢',
+       desc:'중등 영문법 필수 개념을 체계적으로 정리한 베스트셀러 문법 교재.',
+       r:{3:'문법 개념 정립 후 유형 연습',4:'개념-예문-연습 구조로 이해 쉬움'}},
+      {t:'중학 영어 기초',      pub:'이투스',diff:'개념',grades:[4,5],
+       img:'GZ기본', icon:'🔵',
+       desc:'중등 영어 기초 문법 개념을 쉽게 설명한 입문 교재.',
+       r:{4:'기초 문법 구조 이해',5:'중등 영문법 처음 시작에 가장 적합'}},
+    ],
+    math:[
+      {t:'쎈 중등 수학',        pub:'좋은책신사고',diff:'심화',grades:[1],
+       img:'쎈중등수학', icon:'🔴',
+       desc:'중등 수학 심화의 정석. 2,000개 이상의 유형+고난도 문제 수록.',
+       r:{1:'수학 내신 만점을 위한 필수'}},
+      {t:'RPM 중등 수학',       pub:'에이급',diff:'심화',grades:[1,2],
+       img:'RPM중등', icon:'🟣',
+       desc:'유형 반복 학습의 대명사. 비슷한 유형을 반복하며 실수를 줄이는 구성.',
+       r:{1:'쎈과 병행하면 최상위 완성',2:'유형 반복으로 실수 제거'}},
+      {t:'풍산자 필수 유형',    pub:'지학사',diff:'유형',grades:[2,3],
+       img:'풍산자', icon:'🟠',
+       desc:'내신 빈출 유형을 집중 연습하는 중등 수학 유형 완성 교재.',
+       r:{2:'내신 유형 완성에 최적',3:'다양한 내신 유형 반복'}},
+      {t:'개념원리 중등 수학',  pub:'개념원리',diff:'기본',grades:[3,4],
+       img:'개념원리중등수학', icon:'🟢',
+       desc:'수학 개념을 가장 쉽고 체계적으로 설명하는 중등 수학의 바이블.',
+       r:{3:'개념 정립 후 유형으로',4:'단계별 개념 이해에 최적'}},
+      {t:'체크체크 중등 수학',  pub:'천재교육',diff:'개념',grades:[4,5],
+       img:'체크체크중등수학', icon:'🔵',
+       desc:'학교 시험 대비에 최적화된 교과서 연계 내신 유형 문제집.',
+       r:{4:'학교 시험 대비 기본서',5:'교과서 내용을 쉽게 정리'}},
+    ],
+    sci:[ // 통합과학
+      {t:'오투 통합과학',       pub:'비상교육',diff:'심화',grades:[1,2],
+       img:'오투', icon:'⚗️',
+       desc:'중등 통합과학 내신 심화 대비. 탐구·서술형 문제 집중 수록.',
+       r:{1:'과학 내신 최상위 대비 필수',2:'심화 탐구 완성에 최적'}},
+      {t:'완자 통합과학',       pub:'비상교육',diff:'유형',grades:[2,3,4],
+       img:'완자중등과학', icon:'🔬',
+       desc:'통합과학 내신 대비 대표 교재. 개념 정리와 다양한 유형 문제.',
+       r:{2:'개념+유형 동시 완성',3:'내신 유형 집중 연습',4:'개념 이해+기본 유형'}},
+      {t:'개념원리 통합과학',   pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리중등수학', icon:'🌿',
+       desc:'통합과학 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'개념 이해 중심 학습',5:'통합과학 기초 완성'}},
+    ],
+    soc:[ // 통합사회
+      {t:'자이스토리 통합사회', pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이중등국어', icon:'🏛️',
+       desc:'통합사회 심화 내신 대비. 서술형·고난도 문제 중심 구성.',
+       r:{1:'내신 최상위 대비 필수',2:'심화 유형 완성에 최적'}},
+      {t:'완자 통합사회',       pub:'비상교육',diff:'유형',grades:[2,3,4],
+       img:'완자사회', icon:'🌏',
+       desc:'통합사회 내신 대비 대표 교재. 개념 요약과 내신 유형 문제.',
+       r:{2:'내신 유형 완성에 최적',3:'다양한 내신 유형 반복',4:'개념+내신 유형 동시 학습'}},
+      {t:'개념 체계도 통합사회',pub:'좋은책신사고',diff:'개념',grades:[4,5],
+       img:'우공비국어', icon:'🗺️',
+       desc:'통합사회 핵심 개념을 체계도로 정리해 이해와 암기를 동시에.',
+       r:{4:'체계적 개념 이해',5:'개념 입문에 가장 적합'}},
+    ],
+    hist:[ // 한국사
+      {t:'자이스토리 한국사',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이한국사', icon:'📜',
+       desc:'중등 한국사 심화 내신 대비. 시험 빈출 주제와 서술형 집중.',
+       r:{1:'한국사 내신 최상위 대비',2:'심화 서술형 완성'}},
+      {t:'완자 한국사',         pub:'비상교육',diff:'유형',grades:[2,3,4],
+       img:'완자사회', icon:'🏺',
+       desc:'중등 한국사 내신 대비 대표 교재. 개념 요약과 유형 문제.',
+       r:{2:'유형 완성에 최적',3:'한국사 흐름+유형 반복',4:'개념 이해+기본 유형'}},
+      {t:'큰별쌤 최태성 한국사',pub:'메가스터디',diff:'개념',grades:[4,5],
+       img:'완자사회', icon:'🎖️',
+       desc:'스토리텔링으로 한국사를 재미있게 배울 수 있는 입문 교재.',
+       r:{4:'스토리로 역사 흐름 이해',5:'흥미롭게 역사 입문'}},
+    ],
+  },
+
+  /* ─── 고등 ─── */
+  high:{
+    lit:[ // 문학
+      {t:'자이스토리 문학',     pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이고등국어', icon:'📗',
+       desc:'수능 문학 고난도 작품 분석 특화 교재. 현대시·소설·고전까지 전 장르 심화.',
+       r:{1:'문학 1등급 대비 필수',2:'심화 작품 분석 완성'}},
+      {t:'수능특강 문학',       pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강국어', icon:'📘',
+       desc:'EBS 수능 연계 문학 교재. 출제 기관이 직접 만든 공식 문학 교재.',
+       r:{2:'수능 연계 + 심화 병행',3:'출제 경향 파악'}},
+      {t:'마더텅 문학 기출',    pub:'마더텅',diff:'기본',grades:[3,4],
+       img:'마더텅국어', icon:'📙',
+       desc:'수능 기출 문학 작품을 체계적으로 정리한 기출 분석 교재.',
+       r:{3:'기출 유형 집중 분석',4:'핵심 작품 위주 학습'}},
+      {t:'개념원리 문학',       pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'📕',
+       desc:'문학 갈래별 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'문학 개념 이해에 최적',5:'문학 기초 완성에 가장 적합'}},
+    ],
+    read:[ // 독서
+      {t:'자이스토리 독서',     pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이고등국어', icon:'📗',
+       desc:'수능 독서 고난도 지문 집중 훈련 교재. 인문·사회·과학·기술 전 영역 심화.',
+       r:{1:'독서 1등급 대비 필수',2:'심화 지문 분석 완성'}},
+      {t:'수능특강 독서',       pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강국어', icon:'📘',
+       desc:'EBS 수능 연계 독서 교재. 수능 출제 기관이 직접 만든 공식 독서 교재.',
+       r:{2:'수능 연계 + 심화 학습',3:'출제 경향 파악'}},
+      {t:'마더텅 독서 기출',    pub:'마더텅',diff:'기본',grades:[3,4],
+       img:'마더텅국어', icon:'📙',
+       desc:'수능 독서 기출 지문을 체계적으로 정리한 기출 분석 교재.',
+       r:{3:'기출 지문 유형 분석',4:'핵심 지문 반복 학습'}},
+      {t:'개념원리 독서',       pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'📕',
+       desc:'독서 영역별 핵심 개념과 독해 전략을 정리한 기본서.',
+       r:{4:'독서 개념 이해에 최적',5:'독서 기초 완성에 가장 적합'}},
+    ],
+    eng:[
+      {t:'자이스토리 고등 영어', pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이고등영어', icon:'🔴',
+       desc:'수능 영어 고난도 유형 집중 훈련. 빈칸·순서·삽입 문제 특화.',
+       r:{1:'영어 1등급 완성의 필수 교재',2:'고난도 유형 완성에 최적'}},
+      {t:'수능특강 영어',        pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강영어', icon:'🟡',
+       desc:'EBS 수능 연계 공식 영어 교재. 수능 연계율 70%를 책임지는 핵심 교재.',
+       r:{2:'수능 연계 + 심화 병행',3:'출제 경향 파악에 최적'}},
+      {t:'Grammar Zone 종합편', pub:'NE능률',diff:'기본',grades:[3,4],
+       img:'GZ종합', icon:'🟢',
+       desc:'수능·내신 영문법 완성 교재. 핵심 문법 포인트와 실전 문제 체계적 수록.',
+       r:{3:'내신 문법 유형 집중 훈련',4:'개념-유형 연결 학습'}},
+      {t:'Grammar Zone 기본편', pub:'NE능률',diff:'개념',grades:[4,5],
+       img:'GZ기본', icon:'🔵',
+       desc:'고등 영문법 핵심 개념을 예문 중심으로 쉽게 설명한 기본서.',
+       r:{4:'고등 영문법 기초 정립',5:'영문법 기초 완성에 가장 적합'}},
+    ],
+    math1:[ // 수학Ⅰ
+      {t:'쎈 수학Ⅰ',           pub:'좋은책신사고',diff:'심화',grades:[1],
+       img:'쎈고등', icon:'🔴',
+       desc:'수학Ⅰ 심화의 정석. 3,000개+ 유형 문제와 최고 난이도 문제.',
+       r:{1:'수학Ⅰ 내신·수능 1등급 필수'}},
+      {t:'자이스토리 수학Ⅰ',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이고등수학', icon:'⭐',
+       desc:'수능 고난도 수학Ⅰ 문제 집중 훈련. 킬러 문항 대비 특화.',
+       r:{1:'킬러 문항 완전 대비',2:'수능 고난도 유형 완성'}},
+      {t:'RPM 수학Ⅰ',          pub:'에이급',diff:'유형',grades:[2,3],
+       img:'RPM고등', icon:'🟣',
+       desc:'유형 반복 학습으로 수학Ⅰ 실력을 탄탄히 다지는 베스트셀러.',
+       r:{2:'유형 반복으로 실수 제거',3:'유형 집중 반복에 가장 적합'}},
+      {t:'수능특강 수학Ⅰ',     pub:'EBS',diff:'유형',grades:[3,4],
+       img:'수능특강수학', icon:'🟡',
+       desc:'EBS 수능 연계 수학Ⅰ. 수능 출제 경향 그대로 반영.',
+       r:{3:'수능 출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'개념원리 수학Ⅰ',     pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🟢',
+       desc:'수학Ⅰ 개념의 바이블. 원리 중심 설명으로 수학적 사고력 함양.',
+       r:{4:'단계별 개념 이해에 최적',5:'수학Ⅰ 개념 완성에 가장 적합'}},
+    ],
+    math2:[ // 수학Ⅱ
+      {t:'쎈 수학Ⅱ',           pub:'좋은책신사고',diff:'심화',grades:[1],
+       img:'쎈고등', icon:'🔴',
+       desc:'수학Ⅱ 심화의 정석. 극한·미분·적분 전 영역 고난도 문제.',
+       r:{1:'수학Ⅱ 내신·수능 1등급 필수'}},
+      {t:'자이스토리 수학Ⅱ',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이고등수학', icon:'⭐',
+       desc:'수능 수학Ⅱ 킬러 문항 특화 심화 문제집.',
+       r:{1:'킬러 문항 완전 대비',2:'수능 고난도 유형 완성'}},
+      {t:'RPM 수학Ⅱ',          pub:'에이급',diff:'유형',grades:[2,3],
+       img:'RPM고등', icon:'🟣',
+       desc:'수학Ⅱ 유형 반복으로 실력을 완성하는 베스트셀러.',
+       r:{2:'유형 반복으로 실수 제거',3:'유형 집중 반복'}},
+      {t:'수능특강 수학Ⅱ',     pub:'EBS',diff:'유형',grades:[3,4],
+       img:'수능특강수학', icon:'🟡',
+       desc:'EBS 수능 연계 수학Ⅱ. 수능 출제 경향 반영.',
+       r:{3:'수능 출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'개념원리 수학Ⅱ',     pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🟢',
+       desc:'수학Ⅱ 개념 원리 중심 설명. 극한·미분·적분 개념 완성.',
+       r:{4:'단계별 개념 이해',5:'수학Ⅱ 개념 완성에 가장 적합'}},
+    ],
+    calc:[ // 미적분
+      {t:'쎈 미적분',           pub:'좋은책신사고',diff:'심화',grades:[1],
+       img:'쎈고등', icon:'🔴',
+       desc:'미적분 심화의 정석. 수능 고난도 미적분 문제 집중 수록.',
+       r:{1:'미적분 1등급 필수 교재'}},
+      {t:'자이스토리 미적분',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'자이고등수학', icon:'⭐',
+       desc:'수능 미적분 킬러 문항에 특화된 심화 문제집.',
+       r:{1:'킬러 문항 완전 대비',2:'고난도 유형 완성'}},
+      {t:'수능완성 미적분',     pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능완성수학', icon:'🟡',
+       desc:'수능 미적분 최종 마무리. 실전 모의고사 형태 구성.',
+       r:{2:'수능 실전 감각 완성',3:'출제 경향 집중 파악'}},
+      {t:'개념원리 미적분',     pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🟢',
+       desc:'미적분 핵심 개념을 원리부터 체계적으로 정리.',
+       r:{4:'미적분 개념 이해',5:'기초 개념 완성에 가장 적합'}},
+    ],
+    geo:[ // 기하
+      {t:'쎈 기하',             pub:'좋은책신사고',diff:'심화',grades:[1,2],
+       img:'쎈고등', icon:'🔴',
+       desc:'기하 심화 정석. 수능 기하 고난도 유형 집중 수록.',
+       r:{1:'기하 1등급 필수 교재',2:'기하 심화 유형 완성'}},
+      {t:'RPM 기하',            pub:'에이급',diff:'유형',grades:[2,3],
+       img:'RPM고등', icon:'🟣',
+       desc:'기하 유형 반복으로 실력을 완성하는 교재.',
+       r:{2:'유형 반복으로 실수 제거',3:'유형 집중 반복'}},
+      {t:'개념원리 기하',       pub:'개념원리',diff:'개념',grades:[3,4,5],
+       img:'개념원리고등수학', icon:'🟢',
+       desc:'기하 핵심 개념을 원리 중심으로 설명하는 기본서.',
+       r:{3:'개념 정립 후 유형으로',4:'기하 개념 이해',5:'기하 기초 완성에 가장 적합'}},
+    ],
+    prob:[ // 확률과 통계
+      {t:'쎈 확률과 통계',      pub:'좋은책신사고',diff:'심화',grades:[1,2],
+       img:'쎈고등', icon:'🔴',
+       desc:'확통 심화 정석. 수능 고난도 확통 문제 집중 수록.',
+       r:{1:'확통 1등급 필수 교재',2:'고난도 유형 완성'}},
+      {t:'RPM 확률과 통계',     pub:'에이급',diff:'유형',grades:[2,3],
+       img:'RPM고등', icon:'🟣',
+       desc:'확통 유형 반복으로 실력을 다지는 교재.',
+       r:{2:'유형 반복으로 실수 제거',3:'유형 집중 반복'}},
+      {t:'개념원리 확률과 통계',pub:'개념원리',diff:'개념',grades:[3,4,5],
+       img:'개념원리고등수학', icon:'🟢',
+       desc:'확통 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{3:'개념 정립',4:'개념 이해에 최적',5:'확통 기초 완성'}},
+    ],
+    phy:[ // 물리학
+      {t:'자이스토리 물리학',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강물리', icon:'⚡',
+       desc:'수능 물리학 고난도 문제 집중 훈련 심화 교재.',
+       r:{1:'물리학 1등급 완전 대비',2:'고난도 유형 완성'}},
+      {t:'수능특강 물리학',     pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강물리', icon:'🔌',
+       desc:'EBS 수능 연계 물리학 교재. 수능 출제 경향 반영.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악'}},
+      {t:'완자 물리학',         pub:'비상교육',diff:'기본',grades:[3,4],
+       img:'완자고등', icon:'🔋',
+       desc:'물리학 내신 대비 기본서. 개념 정리와 다양한 유형 문제.',
+       r:{3:'내신 기본 유형 정리',4:'개념+유형 함께 학습'}},
+      {t:'개념원리 물리학',     pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🌀',
+       desc:'물리학 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'물리학 개념 이해',5:'물리학 기초 완성'}},
+    ],
+    chem:[ // 화학
+      {t:'자이스토리 화학',     pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강화학', icon:'⚗️',
+       desc:'수능 화학 고난도 유형 집중 훈련 심화 교재.',
+       r:{1:'화학 1등급 완전 대비',2:'고난도 유형 완성'}},
+      {t:'수능특강 화학',       pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강화학', icon:'🧪',
+       desc:'EBS 수능 연계 화학 교재. 수능 출제 경향 반영.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악'}},
+      {t:'완자 화학',           pub:'비상교육',diff:'기본',grades:[3,4],
+       img:'완자고등', icon:'🔬',
+       desc:'화학 내신 대비 기본서. 개념 정리와 다양한 유형 문제.',
+       r:{3:'내신 기본 유형 정리',4:'개념+유형 함께 학습'}},
+      {t:'개념원리 화학',       pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🧫',
+       desc:'화학 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'화학 개념 이해',5:'화학 기초 완성'}},
+    ],
+    bio:[ // 생명과학
+      {t:'자이스토리 생명과학', pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강생명', icon:'🧬',
+       desc:'수능 생명과학 고난도 유형 집중 훈련 심화 교재.',
+       r:{1:'생명과학 1등급 완전 대비',2:'고난도 유형 완성'}},
+      {t:'수능특강 생명과학',   pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강생명', icon:'🌿',
+       desc:'EBS 수능 연계 생명과학 교재. 수능 출제 경향 반영.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악'}},
+      {t:'완자 생명과학',       pub:'비상교육',diff:'기본',grades:[3,4],
+       img:'완자고등', icon:'🦠',
+       desc:'생명과학 내신 대비 기본서. 개념 정리와 다양한 유형 문제.',
+       r:{3:'내신 기본 유형 정리',4:'개념+유형 함께 학습'}},
+      {t:'개념원리 생명과학',   pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🌱',
+       desc:'생명과학 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'생명과학 개념 이해',5:'생명과학 기초 완성'}},
+    ],
+    earth:[ // 지구과학
+      {t:'자이스토리 지구과학', pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강지구', icon:'🌍',
+       desc:'수능 지구과학 고난도 유형 집중 훈련 심화 교재.',
+       r:{1:'지구과학 1등급 완전 대비',2:'고난도 유형 완성'}},
+      {t:'수능특강 지구과학',   pub:'EBS',diff:'유형',grades:[2,3],
+       img:'수능특강지구', icon:'🌏',
+       desc:'EBS 수능 연계 지구과학 교재. 수능 출제 경향 반영.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악'}},
+      {t:'완자 지구과학',       pub:'비상교육',diff:'기본',grades:[3,4],
+       img:'완자고등', icon:'🌋',
+       desc:'지구과학 내신 대비 기본서. 개념 정리와 다양한 유형 문제.',
+       r:{3:'내신 기본 유형 정리',4:'개념+유형 함께 학습'}},
+      {t:'개념원리 지구과학',   pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'🪨',
+       desc:'지구과학 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'지구과학 개념 이해',5:'지구과학 기초 완성'}},
+    ],
+    kor_hi:[ // 한국사 (고등)
+      {t:'자이스토리 한국사',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강한국사', icon:'🏛️',
+       desc:'수능 한국사 고난도 문제와 심화 분석 교재. 수능 필수 과목.',
+       r:{1:'한국사 1등급 완전 대비',2:'심화 유형 완성'}},
+      {t:'수능특강 한국사',     pub:'EBS',diff:'유형',grades:[2,3,4],
+       img:'수능특강한국사', icon:'📜',
+       desc:'EBS 수능 연계 한국사 교재. 필수 암기 사항과 유형 문제.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'개념원리 한국사',     pub:'개념원리',diff:'개념',grades:[4,5],
+       img:'개념원리고등수학', icon:'📖',
+       desc:'한국사 핵심 개념을 시대별로 체계적으로 정리한 기본서.',
+       r:{4:'한국사 개념 이해',5:'한국사 기초 완성'}},
+    ],
+    world:[ // 세계사
+      {t:'자이스토리 세계사',   pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강세계사', icon:'🌐',
+       desc:'수능 세계사 고난도 문제와 심화 분석 교재.',
+       r:{1:'세계사 1등급 완전 대비',2:'심화 유형 완성'}},
+      {t:'수능특강 세계사',     pub:'EBS',diff:'유형',grades:[2,3,4],
+       img:'수능특강세계사', icon:'🗺️',
+       desc:'EBS 수능 연계 세계사 교재. 시대별 주요 사건과 유형 문제.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'완자 세계사',         pub:'비상교육',diff:'개념',grades:[4,5],
+       img:'완자사회', icon:'📗',
+       desc:'세계사 핵심 흐름을 체계적으로 정리한 기본서.',
+       r:{4:'세계사 개념 이해',5:'세계사 기초 완성'}},
+    ],
+    ethi:[ // 윤리와 사상
+      {t:'자이스토리 윤리와 사상',pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강윤사', icon:'⚖️',
+       desc:'수능 윤리와 사상 고난도 문제 집중 훈련 심화 교재.',
+       r:{1:'윤사 1등급 완전 대비',2:'심화 유형 완성'}},
+      {t:'수능특강 윤리와 사상',pub:'EBS',diff:'유형',grades:[2,3,4],
+       img:'수능특강윤사', icon:'🏛️',
+       desc:'EBS 수능 연계 윤리와 사상. 주요 사상가와 논점 정리.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'완자 윤리와 사상',    pub:'비상교육',diff:'개념',grades:[4,5],
+       img:'완자사회', icon:'📘',
+       desc:'윤리와 사상 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'윤사 개념 이해',5:'윤사 기초 완성'}},
+    ],
+    geo_s:[ // 한국지리
+      {t:'자이스토리 한국지리', pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강한국지리', icon:'🗾',
+       desc:'수능 한국지리 고난도 문제 집중 훈련 심화 교재.',
+       r:{1:'한국지리 1등급 완전 대비',2:'심화 유형 완성'}},
+      {t:'수능특강 한국지리',   pub:'EBS',diff:'유형',grades:[2,3,4],
+       img:'수능특강한국지리', icon:'🏔️',
+       desc:'EBS 수능 연계 한국지리. 지형·기후·도시 핵심 주제 정리.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'완자 한국지리',       pub:'비상교육',diff:'개념',grades:[4,5],
+       img:'완자사회', icon:'🌄',
+       desc:'한국지리 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'한국지리 개념 이해',5:'한국지리 기초 완성'}},
+    ],
+    econ:[ // 경제
+      {t:'자이스토리 경제',     pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강경제', icon:'💹',
+       desc:'수능 경제 고난도 문제 집중 훈련 심화 교재.',
+       r:{1:'경제 1등급 완전 대비',2:'심화 유형 완성'}},
+      {t:'수능특강 경제',       pub:'EBS',diff:'유형',grades:[2,3,4],
+       img:'수능특강경제', icon:'📈',
+       desc:'EBS 수능 연계 경제. 시장·거시경제·금융 핵심 정리.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'완자 경제',           pub:'비상교육',diff:'개념',grades:[4,5],
+       img:'완자사회', icon:'💰',
+       desc:'경제 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'경제 개념 이해',5:'경제 기초 완성'}},
+    ],
+    polit:[ // 정치와 법
+      {t:'자이스토리 정치와 법',pub:'수경출판사',diff:'심화',grades:[1,2],
+       img:'수능특강정치', icon:'🏛️',
+       desc:'수능 정치와 법 고난도 문제 집중 훈련 심화 교재.',
+       r:{1:'정치와 법 1등급 완전 대비',2:'심화 유형 완성'}},
+      {t:'수능특강 정치와 법',  pub:'EBS',diff:'유형',grades:[2,3,4],
+       img:'수능특강정치', icon:'⚖️',
+       desc:'EBS 수능 연계 정치와 법. 민주주의·헌법·국제법 핵심 정리.',
+       r:{2:'수능 연계+심화 병행',3:'출제 경향 파악',4:'수능 연계 기본 학습'}},
+      {t:'완자 정치와 법',      pub:'비상교육',diff:'개념',grades:[4,5],
+       img:'완자사회', icon:'📋',
+       desc:'정치와 법 핵심 개념을 체계적으로 정리한 기본서.',
+       r:{4:'정치와 법 개념 이해',5:'정치와 법 기초 완성'}},
+    ],
+  },
+};
+
+/* ═══════════════════════════════════════════
+   STATE & HELPERS
+═══════════════════════════════════════════ */
+const ST = {g:null, s:null, lv:null};
+const GL = {elem:'초등',mid:'중등',high:'고등'};
+const LL = {1:'1등급 (최상위)',2:'2등급 (상위)',3:'3등급 (중상위)',4:'4등급 (중위)',5:'5등급 (기초)'};
+const LD = {
+  1:'심화 문제집 중심으로 추천드립니다',
+  2:'심화 + 유형 문제집을 함께 추천드립니다',
+  3:'유형 중심 문제집을 추천드립니다',
+  4:'기본 + 유형 문제집을 추천드립니다',
+  5:'개념 중심 문제집을 추천드립니다',
+};
+
+const $=id=>document.getElementById(id);
+const qs=(sel,el=document)=>el.querySelector(sel);
+
+function unlock(id){
+  const e=$(id);
+  e.classList.remove('locked');
+}
+function checkBtn(){
+  $('go-btn').disabled=!(ST.g&&ST.s&&ST.lv);
+}
+
+/* 과목 버튼 렌더 */
+function renderSubs(gk){
+  const w=$('sub-wrap'); w.innerHTML='';
+  (SUBS[gk]||[]).forEach(s=>{
+    const b=document.createElement('button');
+    b.className='chip'; b.dataset.t='sub'; b.dataset.v=s.k;
+    b.textContent=s.l; w.appendChild(b);
+  });
+  ST.s=null;
+  const s3=$('s3'); s3.classList.add('locked');
+  checkBtn();
+}
+
+/* 추천 */
+function getBooks(g,s,lv){
+  const lvn=parseInt(lv);
+  const list=(BOOKS[g]||{})[s]||[];
+  return list.filter(b=>b.grades.includes(lvn));
+}
+
+function subLabel(g,s){
+  return (SUBS[g]||[]).find(x=>x.k===s)?.l||s;
+}
+
+/* ═══════════════════════════════════════════
+   EVENTS
+═══════════════════════════════════════════ */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-t]'); if(!t)return;
+  const{t:type,v:val}=t.dataset;
+
+  if(type==='grade'){
+    document.querySelectorAll('[data-t=grade]').forEach(b=>b.classList.remove('on'));
+    t.classList.add('on'); ST.g=val;
+    renderSubs(val); unlock('s2'); checkBtn();
+  }
+  if(type==='sub'){
+    document.querySelectorAll('[data-t=sub]').forEach(b=>b.classList.remove('on'));
+    t.classList.add('on'); ST.s=val;
+    unlock('s3'); checkBtn();
+  }
+  if(type==='lv'){
+    document.querySelectorAll('[data-t=lv]').forEach(b=>b.classList.remove('on'));
+    t.classList.add('on'); ST.lv=val; checkBtn();
+  }
+});
+
+$('go-btn').addEventListener('click',()=>{
+  renderResult(getBooks(ST.g,ST.s,ST.lv));
+});
+
+/* ═══════════════════════════════════════════
+   RENDER RESULT
+═══════════════════════════════════════════ */
+function renderResult(books){
+  const lv=parseInt(ST.lv);
+  $('pill').textContent=`${GL[ST.g]} · ${subLabel(ST.g,ST.s)} · ${LL[ST.lv]}`;
+  $('rsub').textContent=LD[lv];
+
+  const grid=$('grid'); grid.innerHTML='';
+
+  if(!books.length){
+    grid.innerHTML='<p style="grid-column:1/-1;text-align:center;color:#71717a;padding:48px 0;font-size:.9rem">해당 조건의 추천 문제집이 없습니다. 다른 조건을 선택해 보세요.</p>';
+  } else {
+    books.forEach((bk,i)=>{
+      const reason=bk.r?.[ST.lv]||'';
+      const imgUrl=I[bk.img]||'';
+      const card=document.createElement('div');
+      card.className='card';
+      card.style.cssText=`animation:up .42s ${i*0.07}s ease both;opacity:0`;
+      card.innerHTML=`
+        <div class="cov">
+          ${imgUrl?`<img src="${imgUrl}" alt="${bk.t}" onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">`:``}
+          <div class="cov-fb" style="${imgUrl?'display:none':''}">
+            <span class="ei">${bk.icon}</span>
+            <span class="ep">${bk.pub}</span>
+          </div>
+          <div class="diff d${bk.diff}">${bk.diff}</div>
+        </div>
+        <div class="cbd">
+          <div class="ct">${bk.t}</div>
+          <div class="cp">${bk.pub}</div>
+          <div class="cd">${bk.desc}</div>
+          ${reason?`<div class="cr">${reason}</div>`:''}
+        </div>`;
+      grid.appendChild(card);
+    });
+  }
+
+  $('res').classList.remove('hidden');
+  setTimeout(()=>$('res').scrollIntoView({behavior:'smooth',block:'start'}),80);
+}
+
+/* ═══════════════════════════════════════════
+   RESET
+═══════════════════════════════════════════ */
+$('rb').addEventListener('click',()=>{
+  ST.g=ST.s=ST.lv=null;
+  document.querySelectorAll('.chip,.gbtn').forEach(b=>b.classList.remove('on'));
+  ['s2','s3'].forEach(id=>{$(id).classList.add('locked')});
+  $('sub-wrap').innerHTML=''; $('grid').innerHTML='';
+  $('res').classList.add('hidden'); $('go-btn').disabled=true;
+  $('top').scrollIntoView({behavior:'smooth',block:'start'});
+});
+
+/* keyframe 주입 */
+document.head.insertAdjacentHTML('beforeend',
+  `<style>@keyframes up{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}</style>`);
+</script>
+</body>
+</html>
